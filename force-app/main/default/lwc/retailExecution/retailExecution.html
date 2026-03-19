@@ -6,10 +6,13 @@
             <template if:true={isCheckedIn}>
                 <p><strong>Checked In:</strong> {checkedInDisplay}</p>
 
-                <lightning-combobox name="Shelf_Condition__c" label="Shelf Condition" options={shelfOptions} value={draftVisit.Shelf_Condition__c} onchange={handleFieldChange}></lightning-combobox>
+                <lightning-combobox name="Shelf_Condition__c" label="Shelf Condition" options={shelfOptions} value={draftVisit.Shelf_Condition__c} onchange={handleFieldChange} style="width:8rem"></lightning-combobox>
 
                 <div style="display:flex;gap:0.75rem;align-items:center;">
-                    <lightning-input name="Promotional_Display_Count__c" type="number" label="Display Count" value={draftVisit.Promotional_Display_Count__c} onchange={handleFieldChange} style="width:6rem"></lightning-input>
+                    <lightning-input name="Promotional_Display_Count__c" type="number" label="Display Count" value={draftVisit.Promotional_Display_Count__c} onchange={handleFieldChange} style="width:8rem"></lightning-input>
+                </div>
+
+                <div style="margin-top:0.5rem;">
                     <lightning-input name="Spoke_To_Manager__c" type="checkbox" label="Spoke To Manager" checked={draftVisit.Spoke_To_Manager__c} onchange={handleFieldChange}></lightning-input>
                 </div>
 
@@ -20,10 +23,30 @@
             </template>
 
             <template if:false={isCheckedIn}>
-                <p><strong>Last Visit:</strong> {lastVisitDisplay}</p>
+                <p>
+                    <strong>Last Visit:</strong> {lastVisitDisplay}
+                    <template if:true={lastVisitName}>
+                        — <a class="slds-text-link" onclick={handleShowVisit}>{lastVisitName}</a>
+                    </template>
+                </p>
+
                 <div class="slds-m-top_small">
                     <lightning-button variant="brand" label="Check In" onclick={handleCheckIn}></lightning-button>
                 </div>
+
+                <template if:true={isViewingVisit}>
+                    <div class="slds-box slds-m-top_small">
+                        <p><strong>Visit:</strong> {draftVisit.Name}</p>
+                        <p><strong>Check In:</strong> {draftVisit.Check_In__c}</p>
+                        <p><strong>Check Out:</strong> {draftVisit.Check_Out__c}</p>
+                        <p><strong>Shelf Condition:</strong> {draftVisit.Shelf_Condition__c}</p>
+                        <p><strong>Display Count:</strong> {draftVisit.Promotional_Display_Count__c}</p>
+                        <p><strong>Spoke To Manager:</strong> {draftVisit.Spoke_To_Manager__c}</p>
+                        <div class="slds-m-top_small">
+                            <lightning-button variant="neutral" label="Close" onclick={handleCloseView}></lightning-button>
+                        </div>
+                    </div>
+                </template>
             </template>
         </div>
     </lightning-card>

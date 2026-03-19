@@ -3,6 +3,7 @@ import { getRecord } from 'lightning/uiRecordApi';
 import NAME_FIELD from '@salesforce/schema/Account.Name';
 import getLastVisit from '@salesforce/apex/RetailExecutionController.getLastVisit';
 import saveVisit from '@salesforce/apex/RetailExecutionController.saveVisit';
+import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import STORE_VISIT_OBJECT from '@salesforce/schema/Store_Visit__c';
@@ -13,6 +14,7 @@ export default class RetailExecution extends LightningElement {
 
 	isCheckedIn = false;
 	draftVisit = null;
+	isViewingVisit = false;
 
 	@wire(getObjectInfo, { objectApiName: STORE_VISIT_OBJECT })
 	objectInfo;
@@ -45,6 +47,24 @@ export default class RetailExecution extends LightningElement {
 		}
 		const d = new Date(lv.Check_In__c);
 		return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+	}
+
+	get lastVisitName() {
+		const lv = this.lastVisitResult && this.lastVisitResult.data;
+		return lv && lv.Name ? lv.Name : '';
+	}
+
+	handleShowVisit() {
+		const lv = this.lastVisitResult && this.lastVisitResult.data;
+		if (!lv) return;
+		// create a shallow copy for viewing
+		this.draftVisit = { ...lv };
+		this.isViewingVisit = true;
+	}
+
+	handleCloseView() {
+		this.isViewingVisit = false;
+		this.draftVisit = null;
 	}
 
 	get checkedInDisplay() {
@@ -94,10 +114,7 @@ export default class RetailExecution extends LightningElement {
 				this.dispatchEvent(new ShowToastEvent({ title: 'Success', message: 'Visit saved', variant: 'success' }));
 				this.isCheckedIn = false;
 				this.draftVisit = null;
-				return getLastVisit({ accountId: this.recordId });
-			})
-			.then((data) => {
-				this.lastVisitResult = { data };
+				return refreshApex(this.lastVisitResult);
 			})
 			.catch((err) => {
 				this.dispatchEvent(new ShowToastEvent({ title: 'Error', message: err.body ? err.body.message : err.message, variant: 'error' }));
