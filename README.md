@@ -6,6 +6,7 @@ Minimal Salesforce DX project with one Lightning Web Component that can be added
 
 - `force-app/main/default/lwc/retailExecution`: LWC bundle
 - `manifest/package.xml`: optional manifest-based deployment
+- `docs/retailExecution-lwc.md`: developer-oriented notes for extending the LWC safely
 
 ## Deploy
 
